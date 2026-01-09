@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>정밀 인지기능 진단 도구</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .intro {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .intro ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .intro li {
+            margin: 8px 0;
+        }
+        
+        .progress-container {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .question-container {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .question-container.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            margin-bottom: 20px;
+        }
+        
+        .question-number {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2d3748;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+        
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .option-label {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #667eea;
+            flex-shrink: 0;
+        }
+        
+        .option.selected .option-label {
+            background: #667eea;
+            color: white;
+        }
+        
+        .option-text {
+            flex: 1;
+            font-size: 1.05em;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .results {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .result-card h2 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .result-card .type {
+            font-size: 3em;
+            font-weight: 700;
+            margin: 20px 0;
+            letter-spacing: 3px;
+        }
+        
+        .result-card .level {
+            font-size: 1.5em;
+            opacity: 0.9;
+        }
+        
+        .result-details {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .result-details h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .result-details p {
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+        
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .score-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .score-item .label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 5px;
+        }
+        
+        .score-item .value {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .start-screen {
+            text-align: center;
+        }
+        
+        .start-screen .btn {
+            margin-top: 30px;
+            padding: 20px 60px;
+            font-size: 1.3em;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .question-text {
+                font-size: 1.1em;
+            }
+            
+            .navigation {
+                flex-direction: column;
+            }
+            
+            .result-card .type {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>정밀 인지기능 진단 도구</h1>
+            <p>Precise Cognitive Function Assessment Tool</p>
+        </div>
+        
+        <div class="content">
+            <div id="startScreen" class="start-screen">
+                <div class="intro">
+                    <h2>진단 안내</h2>
+                    <p>본 진단 도구는 Socionics 이론의 Development Level 체계를 기반으로 개인의 인지 기능을 정밀하게 측정합니다.</p>
+                    
+                    <h3 style="margin-top: 20px;">측정 항목</h3>
+                    <ul>
+                        <li><strong>쿼드라(Quadra):</strong> Alpha, Beta, Gamma, Delta</li>
+                        <li><strong>인지 유형:</strong> 8가지 인지 기능의 조합 (예: NeFi, TiSe)</li>
+                        <li><strong>Development Level:</strong> 8단계 발달 수준 (I--- ~ IIII)</li>
+                    </ul>
+                    
+                    <h3 style="margin-top: 20px;">작성 방법</h3>
+                    <p>총 80개의 문항에 답하게 됩니다. 각 문항에서 자신을 가장 잘 설명하는 선택지를 고르십시오. 정답은 없으며, 직관적으로 응답하는 것이 가장 정확한 결과를 제공합니다.</p>
+                </div>
+                
+                <button class="btn btn-primary" onclick="startAssessment()">진단 시작하기</button>
+            </div>
+            
+            <div id="assessmentScreen" style="display: none;">
+                <div class="progress-text">
+                    <span id="currentQuestion">1</span> / <span id="totalQuestions">80</span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                
+                <div id="questionsContainer"></div>
+                
+                <div class="navigation">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()" style="display: none;">이전</button>
+                    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>다음</button>
+                </div>
+            </div>
+            
+            <div id="resultsScreen" class="results">
+                <div class="result-card">
+                    <h2>진단 결과</h2>
+                    <div class="type" id="resultType"></div>
+                    <div class="level" id="resultLevel"></div>
+                </div>
+                
+                <div class="result-details">
+                    <h3>쿼드라(Quadra)</h3>
+                    <p id="quadraDescription"></p>
+                </div>
+                
+                <div class="result-details">
+                    <h3>인지 유형 해석</h3>
+                    <p id="typeDescription"></p>
+                </div>
+                
+                <div class="result-details">
+                    <h3>Development Level</h3>
+                    <p id="levelDescription"></p>
+                </div>
+                
+                <div class="result-details">
+                    <h3>기능별 점수</h3>
+                    <div class="score-grid" id="scoreGrid"></div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="location.reload()" style="width: 100%; margin-top: 20px;">다시 진단하기</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="assessment_logic_v2.js"></script>
+</body>
+</html>
